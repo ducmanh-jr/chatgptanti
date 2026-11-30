@@ -1,0 +1,22 @@
+{
+  "protocol_version": "1.0",
+  "message_id": "550e8400-e29b-41d4-a716-446655440000",
+  "run_id": "RUN-20261130-120000-ABCDEF",
+  "based_on_report_id": "REP-001",
+  "decision": "CONTINUE",
+  "summary": "Chunker fix and unit tests are verified. Proceed to vector store integration testing.",
+  "verified_findings": [
+    "12 unit tests passed for document_loader.py"
+  ],
+  "rejected_findings": [],
+  "evidence_requests": [],
+  "next_prompt": "Implement integration tests for the vector store retrieval pipeline and attach the test log as evidence.",
+  "acceptance_updates": [
+    "AC-01 verified by pytest_chunker.log"
+  ],
+  "risks": [
+    "Large PDF memory usage remains unverified"
+  ],
+  "human_action_required": false,
+  "human_action_description": null
+}

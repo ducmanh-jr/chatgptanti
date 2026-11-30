@@ -1,0 +1,42 @@
+{
+  "protocol_version": "1.0",
+  "report_id": "REP-001",
+  "run_id": "RUN-20261130-120000-ABCDEF",
+  "task_id": "TASK-RUN-20261130-120000-ABCDEF-001",
+  "execution_status": "READY_FOR_REVIEW",
+  "completed_items": [
+    "Fixed empty-chunk handling in document_loader.py",
+    "Added unit tests in tests/test_chunker.py"
+  ],
+  "modified_files": [
+    "src/rag/document_loader.py",
+    "tests/test_chunker.py"
+  ],
+  "git_diff_reference": "git diff HEAD~1",
+  "test_results": [
+    {
+      "name": "pytest tests/test_chunker.py",
+      "passed": true,
+      "summary": "12 passed in 0.42s",
+      "command": "pytest tests/test_chunker.py"
+    }
+  ],
+  "evidence_references": [
+    "workspace/current/evidence/pytest_chunker.log"
+  ],
+  "assumptions": [
+    "UTF-8 encoding for all markdown and text documents"
+  ],
+  "unresolved_issues": [
+    "Integration test against vector store still pending"
+  ],
+  "technical_risks": [
+    "Large PDF files (>50MB) not yet benchmarked"
+  ],
+  "questions_for_supervisor": [
+    "Should we proceed with vector store integration tests next?"
+  ],
+  "suggested_next_steps": [
+    "Implement and run integration tests for vector retrieval"
+  ]
+}

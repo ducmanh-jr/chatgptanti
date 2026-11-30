@@ -1,0 +1,193 @@
+{
+  "$defs": {
+    "ExecutionStatus": {
+      "description": "Status reported by Executor. Note: Executor cannot self-declare COMPLETE.",
+      "enum": [
+        "IN_PROGRESS",
+        "READY_FOR_REVIEW",
+        "BLOCKED",
+        "FAILED"
+      ],
+      "title": "ExecutionStatus",
+      "type": "string"
+    },
+    "TestResult": {
+      "additionalProperties": false,
+      "description": "Structured outcome of a test or verification check.",
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "summary": {
+          "default": "",
+          "title": "Summary",
+          "type": "string"
+        },
+        "command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Command"
+        },
+        "output_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Output Ref"
+        }
+      },
+      "required": [
+        "name",
+        "passed"
+      ],
+      "title": "TestResult",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Structured execution report produced by Antigravity (Executor).",
+  "properties": {
+    "protocol_version": {
+      "default": "1.0",
+      "title": "Protocol Version",
+      "type": "string"
+    },
+    "report_id": {
+      "minLength": 1,
+      "title": "Report Id",
+      "type": "string"
+    },
+    "run_id": {
+      "minLength": 1,
+      "title": "Run Id",
+      "type": "string"
+    },
+    "task_id": {
+      "minLength": 1,
+      "title": "Task Id",
+      "type": "string"
+    },
+    "execution_status": {
+      "$ref": "#/$defs/ExecutionStatus"
+    },
+    "completed_items": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Completed Items",
+      "type": "array"
+    },
+    "modified_files": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Modified Files",
+      "type": "array"
+    },
+    "git_diff_reference": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Git Diff Reference"
+    },
+    "test_results": {
+      "items": {
+        "$ref": "#/$defs/TestResult"
+      },
+      "title": "Test Results",
+      "type": "array"
+    },
+    "evidence_references": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence References",
+      "type": "array"
+    },
+    "assumptions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "unresolved_issues": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Unresolved Issues",
+      "type": "array"
+    },
+    "technical_risks": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Technical Risks",
+      "type": "array"
+    },
+    "questions_for_supervisor": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Questions For Supervisor",
+      "type": "array"
+    },
+    "suggested_next_steps": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Suggested Next Steps",
+      "type": "array"
+    },
+    "resource_usage": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Resource Usage"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "report_id",
+    "run_id",
+    "task_id",
+    "execution_status"
+  ],
+  "title": "ExecutionReportProtocol",
+  "type": "object"
+}

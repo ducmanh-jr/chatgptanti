@@ -1,0 +1,128 @@
+{
+  "$defs": {
+    "DecisionType": {
+      "description": "Valid Supervisor decisions.",
+      "enum": [
+        "CONTINUE",
+        "REQUEST_EVIDENCE",
+        "REVISE_PLAN",
+        "COMPLETE",
+        "BLOCKED",
+        "HUMAN_APPROVAL"
+      ],
+      "title": "DecisionType",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Structured Supervisor decision payload.",
+  "properties": {
+    "protocol_version": {
+      "default": "1.0",
+      "title": "Protocol Version",
+      "type": "string"
+    },
+    "message_id": {
+      "minLength": 1,
+      "title": "Message Id",
+      "type": "string"
+    },
+    "run_id": {
+      "minLength": 1,
+      "title": "Run Id",
+      "type": "string"
+    },
+    "based_on_report_id": {
+      "minLength": 1,
+      "title": "Based On Report Id",
+      "type": "string"
+    },
+    "decision": {
+      "$ref": "#/$defs/DecisionType"
+    },
+    "summary": {
+      "minLength": 1,
+      "title": "Summary",
+      "type": "string"
+    },
+    "verified_findings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Verified Findings",
+      "type": "array"
+    },
+    "rejected_findings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Rejected Findings",
+      "type": "array"
+    },
+    "evidence_requests": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Evidence Requests",
+      "type": "array"
+    },
+    "next_prompt": {
+      "default": "",
+      "title": "Next Prompt",
+      "type": "string"
+    },
+    "acceptance_updates": {
+      "items": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "additionalProperties": true,
+            "type": "object"
+          }
+        ]
+      },
+      "title": "Acceptance Updates",
+      "type": "array"
+    },
+    "risks": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Risks",
+      "type": "array"
+    },
+    "human_action_required": {
+      "default": false,
+      "title": "Human Action Required",
+      "type": "boolean"
+    },
+    "human_action_description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Human Action Description"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "message_id",
+    "run_id",
+    "based_on_report_id",
+    "decision",
+    "summary"
+  ],
+  "title": "DecisionProtocol",
+  "type": "object"
+}

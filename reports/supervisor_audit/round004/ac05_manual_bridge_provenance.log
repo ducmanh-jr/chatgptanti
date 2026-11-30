@@ -1,0 +1,110 @@
+=== TIMESTAMP: 2026-11-30T13:04:29.867051+07:00 ===
+=== REAL MANUAL BRIDGE PROVENANCE (ROUND 003 -> ROUND 004) ===
+1. Executor generated REP-AUDIT-003 -> workspace/current/outbox/gpt_review_packet.md
+2. User sent packet to ChatGPT Web and received DecisionProtocol message_id=b2d0c986-4c0b-49de-bb3e-356eb0200f92 (REQUEST_EVIDENCE)
+3. Saved verbatim to workspace/current/inbox/gpt_decision.json
+4. Executed `python -m aios ingest-decision --file workspace/current/inbox/gpt_decision.json` -> Status=EVIDENCE_REQUESTED, Task=TASK-RUN-20261130-052558-AF9A9C-003
+5. Executor executed Round 004 actions (AC-01 clean venv, AC-06 troubleshooting.md, AC-02..AC-04 immutable logs) and prepares REP-AUDIT-004.
+
+>>> python -m aios status (EXIT 0)
+                 AIOS Status - RUN-20261130-052558-AF9A9C                  
+┌─────────────────────┬───────────────────────────────────────────────────┐
+│ Field               │ Value                                             │
+├─────────────────────┼───────────────────────────────────────────────────┤
+│ Status              │ EVIDENCE_REQUESTED                                │
+│ Iteration           │ 4                                                 │
+│ Goal                │ AIOS MVP Reliability and Manual Bridge Acceptance │
+│ Current Task        │ TASK-RUN-20261130-052558-AF9A9C-003               │
+│ Last Report         │ REP-AUDIT-003                                     │
+│ Last Decision       │ b2d0c986-4c0b-49de-bb3e-356eb0200f92              │
+│ Acceptance Criteria │ 0/6 verified                                      │
+└─────────────────────┴───────────────────────────────────────────────────┘
+
+>>> python -m aios next (EXIT 0)
+┌───────────────────── Next Instruction for Antigravity ──────────────────────┐
+│ Run ID: RUN-20261130-052558-AF9A9C                                          │
+│ Status: EVIDENCE_REQUESTED                                                  │
+│ Task ID: TASK-RUN-20261130-052558-AF9A9C-003                                │
+│                                                                             │
+│ AIOS SUPERVISOR ROUND 004 — ACCEPTANCE EVIDENCE ONLY.                       │
+│                                                                             │
+│ Mục tiêu: hoàn tất kiểm chứng 6 acceptance criteria cho active run          │
+│ RUN-20261130-052558-AF9A9C. Không xây lại kiến trúc, không thêm dashboard,  │
+│ không tích hợp OpenAI API/Antigravity API trong vòng này.                   │
+│                                                                             │
+│ 1. Giữ nguyên thay đổi Round 003 đã push. Không sửa code Round 003 nếu      │
+│ không phát hiện lỗi cụ thể. Không tự commit, push hoặc deploy.              │
+│                                                                             │
+│ 2. AC-01: Dùng virtual environment riêng; gỡ PYTHONPATH; chạy editable      │
+│ install với dev dependencies; kiểm tra cả python -m aios --help và aios     │
+│ --help; thực hiện CLI smoke workflow. Lưu log mới cùng exit code.           │
+│                                                                             │
+│ 3. AC-05: Dùng chính DecisionProtocol của Supervisor cho REP-AUDIT-003      │
+│ trong inbox. Chạy ingest-decision, next và status; thực hiện hành động tiếp │
+│ theo do AIOS giao; tạo report mới ghi lại kết quả. Phân biệt rõ test mô     │
+│ phỏng với bằng chứng manual bridge thực tế.                                 │
+│                                                                             │
+│ 4. AC-06: Bổ sung docs/troubleshooting.md và cập nhật README. Không tuyên   │
+│ bố hoàn tất tài liệu nếu chưa có hướng dẫn khắc phục các lỗi vận hành phổ   │
+│ biến.                                                                       │
+│                                                                             │
+│ 5. Evidence: Mỗi log cuối cùng phải được lưu thành file riêng, đăng ký hash │
+│ sau khi nội dung hoàn tất và không được ghi đè. Tạo báo cáo evidence có     │
+│ đường dẫn, evidence_id, SHA-256 và tiêu chí được chứng minh. Không dùng     │
+│ file đang có INTEGRITY_MISMATCH để chứng minh tiêu chí.                     │
+│                                                                             │
+│ 6. AC-02, AC-03, AC-04: Đối chiếu source và regression test hiện có; chỉ    │
+│ verify tiêu chí khi có evidence cụ thể, đúng run và hash hợp lệ. Không tự   │
+│ động đánh dấu tất cả tiêu chí là verified. Nếu chưa đủ bằng chứng cho bất   │
+│ kỳ tiêu chí nào, giữ verified=false và giải thích lý do.                    │
+│                                                                             │
+│ 7. Chạy lại full pytest, CLI smoke test, aios verify và kiểm tra            │
+│ ZIP/manifest. Tạo reports/supervisor_audit/round004/ gồm                    │
+│ execution_report_round4.json, gpt_review_packet_round4.md, các log bất      │
+│ biến, evidence manifest và known_issues.md. Chỉ báo cáo những gì đã thực sự │
+│ chạy và có output.                                                          │
+│                                                                             │
+│ 8. Kết thúc bằng READY_FOR_REVIEW. Không tự tuyên bố AIOS MVP hoàn thành;   │
+│ chờ GPT Supervisor kiểm định độc lập.                                       │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+>>> python -m aios history (EXIT 0)
+                   AIOS History - RUN-20261130-052558-AF9A9C                   
+┌────────────┬─────────────────────┬────────────────────┬─────────────────────┐
+│ Type       │ ID                  │ Summary / Status   │ Timestamp           │
+├────────────┼─────────────────────┼────────────────────┼─────────────────────┤
+│ REPORT     │ REP-AUDIT-001       │ READY_FOR_REVIEW   │ 2026-11-30T05:40:2… │
+│ REPORT     │ REP-AUDIT-002       │ READY_FOR_REVIEW   │ 2026-11-30T05:44:3… │
+│ REPORT     │ REP-AUDIT-003       │ READY_FOR_REVIEW   │ 2026-11-30T05:53:0… │
+│ DECISION   │ f05d5d9e-5a49-4f5f… │ REVISE_PLAN (on    │ 2026-11-30T05:40:2… │
+│            │                     │ REP-AUDIT-001)     │                     │
+│ DECISION   │ 8b8bead0-9b10-4e74… │ REVISE_PLAN (on    │ 2026-11-30T05:51:0… │
+│            │                     │ REP-AUDIT-002)     │                     │
+│ DECISION   │ b2d0c986-4c0b-49de… │ REQUEST_EVIDENCE   │ 2026-11-30T06:00:1… │
+│            │                     │ (on REP-AUDIT-003) │                     │
+│ TRANSITION │ INITIALIZED->AWAIT… │ Submitted report   │ 2026-11-30T05:40:2… │
+│            │                     │ REP-AUDIT-001 for  │                     │
+│            │                     │ Supervisor review. │                     │
+│ TRANSITION │ AWAITING_REVIEW->P… │ Ingested           │ 2026-11-30T05:40:2… │
+│            │                     │ Supervisor         │                     │
+│            │                     │ decision           │                     │
+│            │                     │ REVISE_PLAN        │                     │
+│            │                     │ (f05d5d9e-5a49-4f… │                     │
+│ TRANSITION │ PLAN_REVISION_REQU… │ Submitted report   │ 2026-11-30T05:44:3… │
+│            │                     │ REP-AUDIT-002 for  │                     │
+│            │                     │ Supervisor review. │                     │
+│ TRANSITION │ AWAITING_REVIEW->P… │ Ingested           │ 2026-11-30T05:51:0… │
+│            │                     │ Supervisor         │                     │
+│            │                     │ decision           │                     │
+│            │                     │ REVISE_PLAN        │                     │
+│            │                     │ (8b8bead0-9b10-4e… │                     │
+│ TRANSITION │ PLAN_REVISION_REQU… │ Submitted report   │ 2026-11-30T05:53:0… │
+│            │                     │ REP-AUDIT-003 for  │                     │
+│            │                     │ Supervisor review. │                     │
+│ TRANSITION │ AWAITING_REVIEW->E… │ Ingested           │ 2026-11-30T06:00:1… │
+│            │                     │ Supervisor         │                     │
+│            │                     │ decision           │                     │
+│            │                     │ REQUEST_EVIDENCE   │                     │
+│            │                     │ (b2d0c986-4c0b-49… │                     │
+└────────────┴─────────────────────┴────────────────────┴─────────────────────┘
+

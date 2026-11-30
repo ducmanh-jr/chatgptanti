@@ -1,0 +1,30 @@
+=== TIMESTAMP: 2026-11-30T13:04:11.442751+07:00 ===
+=== CMD: C:\Users\Admin\AppData\Local\Programs\Python\Python310\python.exe -m pytest tests/test_protocols.py tests/test_state_machine.py tests/test_decision_validation.py tests/test_duplicate_messages.py -v -ra ===
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-9.0.3, pluggy-1.6.0 -- C:\Users\Admin\AppData\Local\Programs\Python\Python310\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Admin\Downloads\chatgptanti
+configfile: pyproject.toml
+plugins: anyio-4.13.0, langsmith-0.11.1
+collecting ... collected 15 items
+
+tests/test_protocols.py::test_valid_task_protocol PASSED                 [  6%]
+tests/test_protocols.py::test_valid_execution_report_protocol PASSED     [ 13%]
+tests/test_protocols.py::test_ready_for_review_requires_evidence_or_tests PASSED [ 20%]
+tests/test_protocols.py::test_valid_decision_in_markdown_fence PASSED    [ 26%]
+tests/test_protocols.py::test_invalid_json_rejected PASSED               [ 33%]
+tests/test_protocols.py::test_unsupported_protocol_version_rejected PASSED [ 40%]
+tests/test_protocols.py::test_missing_required_fields_rejected PASSED    [ 46%]
+tests/test_state_machine.py::test_valid_transitions PASSED               [ 53%]
+tests/test_state_machine.py::test_invalid_transition_from_completed_raises PASSED [ 60%]
+tests/test_state_machine.py::test_cannot_jump_from_initialized_to_completed PASSED [ 66%]
+tests/test_state_machine.py::test_decision_status_mapping PASSED         [ 73%]
+tests/test_decision_validation.py::test_reject_decision_from_different_run PASSED [ 80%]
+tests/test_decision_validation.py::test_reject_decision_for_old_or_unknown_report PASSED [ 86%]
+tests/test_decision_validation.py::test_reject_complete_when_acceptance_criteria_unverified PASSED [ 93%]
+tests/test_duplicate_messages.py::test_duplicate_message_id_rejected PASSED [100%]
+
+============================= 15 passed in 0.71s ==============================
+
+
+=== EXIT_CODE: 0 ===

@@ -1,0 +1,9 @@
+=== TIMESTAMP: 2026-11-30T13:04:29.867583+07:00 ===
+=== AC-06 DOCUMENTATION INVENTORY ===
+README.md: exists=True, lines=84, bytes=3278, sha256=ed54019aaa7dfc637472ad7af7bbdbb19c06f7539ac15590361ebae08946d6e3
+docs/architecture.md: exists=True, lines=27, bytes=1544, sha256=eedf4e2a233630cf16a23f7ddb47c45db42f0fe7970920d0630901dc5c9109d0
+docs/communication_protocol.md: exists=True, lines=26, bytes=1677, sha256=fc0469f73a2a59d501060ff01fd3a857fde122bb7ac962c6b564222c0ded041a
+docs/manual_bridge_guide.md: exists=True, lines=46, bytes=2134, sha256=53b73e7fa0c93decb5d888be35d1d5789e1ef47f953a459d440bf6347047d23d
+docs/state_machine.md: exists=True, lines=26, bytes=1139, sha256=62fa9ff237b96a7e3a412e242fe918154fc25fa6e1935c5bd68265188a139bbc
+docs/troubleshooting.md: exists=True, lines=89, bytes=4907, sha256=1a6b790b0179fed1606442b2d60c6c029050069b6c4aa79abb648136cd12ba1c
+docs/future_automation.md: exists=True, lines=19, bytes=1509, sha256=53127e18fbaf5801ed66b72f7a828b9b1cc82294df2b203043100b7176814a2f

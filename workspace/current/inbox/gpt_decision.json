@@ -1,28 +1,40 @@
 {
   "protocol_version": "1.0",
-  "message_id": "8b8bead0-9b10-4e74-a916-1fb2e2ea33e0",
+  "message_id": "b2d0c986-4c0b-49de-bb3e-356eb0200f92",
   "run_id": "RUN-20261130-052558-AF9A9C",
-  "based_on_report_id": "REP-AUDIT-002",
-  "decision": "REVISE_PLAN",
-  "summary": "Round 002 đã hoàn thiện phần lớn các sửa đổi kỹ thuật và có 29 regression tests PASS. Tuy nhiên, active run chưa có mục tiêu và acceptance criteria thực tế. Evidence integrity trong quá trình tạo packet cũng cần được tăng cường.",
+  "based_on_report_id": "REP-AUDIT-003",
+  "decision": "REQUEST_EVIDENCE",
+  "summary": "Đã kiểm tra độc lập commit 2728ca0 trên origin/main. Round 003 có tiến bộ kỹ thuật thực chất: PacketGenerator đã kiểm tra SHA-256 theo luồng đọc, giới hạn nội dung nhúng và loại bỏ nội dung khi hash sai; có 3 regression tests mới; giới hạn setuptools dưới 82; và báo cáo 32 tests PASS. Chưa nghiệm thu toàn bộ 6 acceptance criteria. Cần bổ sung bằng chứng cho CLI trong môi trường sạch, một vòng Manual Bridge thực tế, tài liệu troubleshooting và xử lý sự không nhất quán của evidence verify.log.",
   "verified_findings": [
-    "Commit 8be4ac5 đã được publish trên main.",
-    "Một decision cho mỗi report được bảo vệ bằng database constraint.",
-    "Decision processing sử dụng SQLite atomic transaction.",
-    "Completion gate kiểm tra evidence ID, run ID, file và SHA-256.",
-    "Có 29 regression tests PASS trong pytest log.",
-    "Supervisor packet đã có inline evidence và secret redaction."
+    "Commit 2728ca0d2f55beef2a9862d29f429c0e65ca41ad đã xuất hiện trên main; compare với 8be4ac5 xác nhận main tiến thêm 1 commit, 18 files changed.",
+    "PacketGenerator đọc evidence theo từng chunk 64KB từ cùng một file handle và tính SHA-256; chỉ nhúng preview tối đa 8KB/120 dòng; khi hash sai, packet ghi INTEGRITY_MISMATCH và không nhúng nội dung.",
+    "Ba test mới trong tests/test_round3_evidence_integrity.py kiểm tra evidence bị sửa sau đăng ký, file lớn và secret redaction. Log ghi nhận cả ba test PASS.",
+    "reports/supervisor_audit/round003/pytest.log ghi nhận 32 passed, 2 warnings, exit code 0. Đây là kết quả do Executor cung cấp, chưa phải kết quả Supervisor trực tiếp chạy trên máy Windows.",
+    "pyproject.toml đã giới hạn build-system setuptools>=65.0,<82. Log editable install cho thấy build isolation dùng setuptools 81.0.0 và cài đặt AIOS thành công.",
+    "Sáu acceptance criteria đã được định nghĩa và đều đang để verified=false, evidence_ids=[].",
+    "Global pip check trả exit code 1 do bốn xung đột dependency giữa các package có sẵn trong môi trường Python: roboflow/idna, roboflow/opencv-python-headless, pdfplumber/Pillow và paddlepaddle/protobuf. Known issues đã ghi nhận và không tự ý sửa global environment."
   ],
-  "rejected_findings": [],
-  "evidence_requests": [],
-  "next_prompt": "AIOS SUPERVISOR ROUND 003 - ACCEPTANCE AND EVIDENCE INTEGRITY.\n\n1. OFFICIAL PROJECT GOAL\nThiết lập mục tiêu chính thức cho active run RUN-20261130-052558-AF9A9C bằng aios goal set. Đặt tên mục tiêu là AIOS MVP Reliability and Manual Bridge Acceptance.\n\nĐịnh nghĩa 6 acceptance criteria:\nAC-01: Editable installation và toàn bộ CLI hoạt động trên Windows 11 mà không cần PYTHONPATH.\nAC-02: Protocol validation, state machine và decision integrity hoạt động đúng, chống quyết định trùng report.\nAC-03: Decision processing có tính nguyên tử và phục hồi được khi gặp lỗi giữa transaction.\nAC-04: Completion gate yêu cầu các acceptance criteria có bằng chứng hợp lệ, đúng run và SHA-256 khớp.\nAC-05: Manual Bridge hỗ trợ một vòng trao đổi thực tế Executor → Supervisor → Executor, packet đủ context và evidence được bảo vệ tính toàn vẹn.\nAC-06: Có tài liệu cài đặt, vận hành, kiểm thử và xử lý sự cố đầy đủ.\n\nKhông đánh dấu các tiêu chí này verified chỉ dựa trên việc đã viết code. Chỉ xác minh khi có bằng chứng tương ứng.\n\n2. EVIDENCE INTEGRITY\nSửa PacketGenerator._format_evidence_content():\n- Kiểm tra SHA-256 thực tế của evidence so với hash đã đăng ký.\n- Chỉ đưa nội dung vào packet nếu hash khớp.\n- Nếu hash sai, đánh dấu INTEGRITY_MISMATCH, không hiển thị nội dung như bằng chứng hợp lệ.\n- Với file lớn, không đọc toàn bộ file vào RAM chỉ để tạo packet.\n- Bảo đảm hash và nội dung được kiểm tra từ cùng một phiên bản file, hạn chế race condition.\n- Giữ nguyên secret redaction và attachment manifest.\n\nBổ sung regression tests cho evidence bị thay đổi trước khi handoff, file lớn và file có secret.\n\n3. DEPENDENCY ENVIRONMENT\nKiểm tra:\n- python -m pip check\n- python -c \"import setuptools; print(setuptools.__version__)\"\n- Python version và các dependency liên quan.\n\nĐiều tra cảnh báo torch yêu cầu setuptools<82 trong editable_install.log. Xác định đây là xung đột thực tế ở môi trường người dùng hay chỉ xuất hiện trong build isolation. Không tự ý phá vỡ môi trường global. Nếu cần, điều chỉnh build-system dependency để tương thích.\n\n4. FINAL ACCEPTANCE AUDIT\n- Chạy toàn bộ pytest.\n- Chạy editable installation.\n- Chạy CLI smoke tests.\n- Chạy state consistency verification.\n- Kiểm tra archive ZIP và manifest SHA-256.\n- Tạo report mới và supervisor packet mới.\n- Kiểm tra active run có đúng goal và 6 acceptance criteria.\n- Không tự đánh dấu toàn bộ criteria đã verified.\n\n5. HANDOFF\nTạo reports/supervisor_audit/round003/ chứa:\n- execution_report_round3.json\n- gpt_review_packet_round3.md\n- pytest.log\n- verify.log\n- dependency_audit.log\n- evidence_integrity_tests.log\n- known_issues.md\n\nKhông tự tuyên bố AIOS MVP hoàn thành. Chờ GPT Supervisor kiểm định độc lập.\nKhông tự ý commit, push hoặc deploy.",
+  "rejected_findings": [
+    "AC-01 chưa được xác nhận hoàn toàn: log CLI hiện tại chạy python -m aios nhưng chưa chứng minh console entrypoint aios hoạt động trong môi trường sạch khi PYTHONPATH không được thiết lập.",
+    "Không dùng riêng tests/test_manual_bridge.py::test_end_to_end_manual_bridge_loop để xác nhận AC-05. Test này tự tạo JSON quyết định GPT trong mã test; nó chứng minh luồng mô phỏng, không chứng minh một vòng copy/paste thực tế giữa Executor, ChatGPT Web và Executor.",
+    "Chưa đủ bằng chứng xác nhận AC-06 hoàn toàn đạt. README và các tài liệu kiến trúc, protocol, state machine, manual bridge đã có; nhưng còn thiếu tài liệu troubleshooting chuyên biệt.",
+    "Không chấp nhận xem verify.log là evidence bất biến đã đăng ký chính xác: packet Round 003 nhúng EV-A9B84D6E với kết quả tasks=2, reports=2, decisions=2, evidence=4, trong khi file reports/supervisor_audit/round003/verify.log được commit lại ghi reports=3, evidence=8. Cần phân biệt hai phiên bản file."
+  ],
+  "evidence_requests": [
+    "AC-01: Tạo virtual environment riêng cho AIOS để không ảnh hưởng global Python. Gỡ PYTHONPATH khỏi environment hiện tại, cài python -m pip install -e .[dev], sau đó chạy cả python -m aios --help và aios --help. Thực hiện smoke test các lệnh init, goal set, status, handoff, ingest-decision, next, criteria list, criteria verify và verify. Lưu command, output và exit code vào log mới, không ghi đè log đã đăng ký.",
+    "AC-05: Thực hiện một vòng Manual Bridge thực tế bằng packet AIOS tạo ra. Gửi nguyên nội dung gpt_review_packet.md vào ChatGPT Web để nhận DecisionProtocol; lưu chính quyết định Supervisor trả về vào workspace/current/inbox/gpt_decision.json; chạy aios ingest-decision và aios next. Executor phải thực hiện ít nhất một hành động tiếp theo do quyết định vừa ingest tạo ra, rồi gửi Execution Report mới. Lưu output để chứng minh vòng Executor -> Supervisor -> Executor đã hoàn tất.",
+    "Evidence integrity: Không ghi đè file sau khi đã chạy evidence add. Tạo file verify log mới với tên riêng cho kết quả cuối cùng, đăng ký evidence sau khi nội dung hoàn tất và giữ nguyên file. Trong report tiếp theo, giải thích rõ phiên bản verify.log cũ và phiên bản cuối cùng. Giữ nguyên các cảnh báo INTEGRITY_MISMATCH lịch sử.",
+    "AC-06: Bổ sung docs/troubleshooting.md và liên kết từ README. Tài liệu cần hướng dẫn xử lý lỗi cài đặt, không tìm thấy lệnh aios, lỗi JSON/protocol, report cũ hoặc sai run_id, evidence SHA-256 mismatch, trạng thái BLOCKED/HUMAN_APPROVAL_REQUIRED và cách resume/verify.",
+    "AC-02, AC-03 và AC-04: Chuẩn bị evidence bất biến, có nội dung truy xuất được, tương ứng với protocol/decision integrity, transaction rollback và completion gate. Có thể dùng kết quả pytest làm bằng chứng bổ trợ, nhưng phải bảo đảm evidence được đăng ký đúng hash và không bị thay đổi sau đó. Chỉ chạy criteria verify với evidence thực sự chứng minh tiêu chí tương ứng."
+  ],
+  "next_prompt": "AIOS SUPERVISOR ROUND 004 — ACCEPTANCE EVIDENCE ONLY.\n\nMục tiêu: hoàn tất kiểm chứng 6 acceptance criteria cho active run RUN-20261130-052558-AF9A9C. Không xây lại kiến trúc, không thêm dashboard, không tích hợp OpenAI API/Antigravity API trong vòng này.\n\n1. Giữ nguyên thay đổi Round 003 đã push. Không sửa code Round 003 nếu không phát hiện lỗi cụ thể. Không tự commit, push hoặc deploy.\n\n2. AC-01: Dùng virtual environment riêng; gỡ PYTHONPATH; chạy editable install với dev dependencies; kiểm tra cả python -m aios --help và aios --help; thực hiện CLI smoke workflow. Lưu log mới cùng exit code.\n\n3. AC-05: Dùng chính DecisionProtocol của Supervisor cho REP-AUDIT-003 trong inbox. Chạy ingest-decision, next và status; thực hiện hành động tiếp theo do AIOS giao; tạo report mới ghi lại kết quả. Phân biệt rõ test mô phỏng với bằng chứng manual bridge thực tế.\n\n4. AC-06: Bổ sung docs/troubleshooting.md và cập nhật README. Không tuyên bố hoàn tất tài liệu nếu chưa có hướng dẫn khắc phục các lỗi vận hành phổ biến.\n\n5. Evidence: Mỗi log cuối cùng phải được lưu thành file riêng, đăng ký hash sau khi nội dung hoàn tất và không được ghi đè. Tạo báo cáo evidence có đường dẫn, evidence_id, SHA-256 và tiêu chí được chứng minh. Không dùng file đang có INTEGRITY_MISMATCH để chứng minh tiêu chí.\n\n6. AC-02, AC-03, AC-04: Đối chiếu source và regression test hiện có; chỉ verify tiêu chí khi có evidence cụ thể, đúng run và hash hợp lệ. Không tự động đánh dấu tất cả tiêu chí là verified. Nếu chưa đủ bằng chứng cho bất kỳ tiêu chí nào, giữ verified=false và giải thích lý do.\n\n7. Chạy lại full pytest, CLI smoke test, aios verify và kiểm tra ZIP/manifest. Tạo reports/supervisor_audit/round004/ gồm execution_report_round4.json, gpt_review_packet_round4.md, các log bất biến, evidence manifest và known_issues.md. Chỉ báo cáo những gì đã thực sự chạy và có output.\n\n8. Kết thúc bằng READY_FOR_REVIEW. Không tự tuyên bố AIOS MVP hoàn thành; chờ GPT Supervisor kiểm định độc lập.",
   "acceptance_updates": [],
   "risks": [
-    "Active run hiện chưa có mục tiêu chính thức.",
-    "Evidence có thể thay đổi giữa thời điểm đăng ký và thời điểm tạo packet.",
-    "Setuptools compatibility warning cần được điều tra.",
-    "Manual Bridge chưa được nghiệm thu qua một vòng tương tác thực tế đầy đủ."
+    "Global pip check vẫn có bốn dependency conflicts của package bên ngoài AIOS. Không sửa global Python chỉ để làm pip check xanh; xác nhận dependency integrity trong virtual environment sạch.",
+    "Packet Round 003 chứa evidence verify.log không còn đồng nhất với file cuối cùng được commit. Đây là vấn đề provenance của evidence, không phải bằng chứng rằng các test đã thất bại.",
+    "Hai DeprecationWarning từ Typer/Click vẫn còn trong pytest log; hiện không làm test thất bại nhưng cần theo dõi.",
+    "Một test mô phỏng manual bridge không thay thế được bằng chứng của một lần người vận hành thực sự chuyển packet, nhận quyết định và ingest quyết định đó."
   ],
-  "human_action_required": false,
-  "human_action_description": null
+  "human_action_required": true,
+  "human_action_description": "Người vận hành cần lưu nguyên JSON DecisionProtocol này vào workspace/current/inbox/gpt_decision.json và chạy aios ingest-decision. Đây là thao tác copy/paste bắt buộc của Manual Bridge; ChatGPT Web không thể tự ghi file vào workspace Windows hoặc tự chạy CLI trên máy Executor."
 }

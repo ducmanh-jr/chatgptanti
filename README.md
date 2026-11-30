@@ -74,6 +74,7 @@ python -m aios verify
 - [Communication Protocol](docs/communication_protocol.md)
 - [Manual Bridge Guide (Copy/Paste & Recovery)](docs/manual_bridge_guide.md)
 - [State Machine](docs/state_machine.md)
+- [Troubleshooting Guide](docs/troubleshooting.md)
 - [Future Automation](docs/future_automation.md)
 
 ## Running Tests

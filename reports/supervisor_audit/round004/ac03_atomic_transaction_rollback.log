@@ -1,0 +1,18 @@
+=== TIMESTAMP: 2026-11-30T13:04:14.825488+07:00 ===
+=== CMD: C:\Users\Admin\AppData\Local\Programs\Python\Python310\python.exe -m pytest tests/test_round2_regressions.py -k fault_injection or two_different_message_ids or duplicate_report_id -v -ra ===
+============================= test session starts =============================
+platform win32 -- Python 3.10.11, pytest-9.0.3, pluggy-1.6.0 -- C:\Users\Admin\AppData\Local\Programs\Python\Python310\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Admin\Downloads\chatgptanti
+configfile: pyproject.toml
+plugins: anyio-4.13.0, langsmith-0.11.1
+collecting ... collected 8 items / 5 deselected / 3 selected
+
+tests/test_round2_regressions.py::test_two_different_message_ids_for_same_report_rejected PASSED [ 33%]
+tests/test_round2_regressions.py::test_fault_injection_mid_decision_rolls_back_atomically PASSED [ 66%]
+tests/test_round2_regressions.py::test_duplicate_report_id_with_altered_content_rejected PASSED [100%]
+
+======================= 3 passed, 5 deselected in 0.55s =======================
+
+
+=== EXIT_CODE: 0 ===

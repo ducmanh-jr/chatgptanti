@@ -1,12 +1,12 @@
 {
   "run_id": "RUN-20261130-052558-AF9A9C",
   "status": "AWAITING_REVIEW",
-  "iteration": 4,
-  "current_task_id": "TASK-RUN-20261130-052558-AF9A9C-002",
-  "last_report_id": "REP-AUDIT-003",
-  "last_decision_id": "8b8bead0-9b10-4e74-a916-1fb2e2ea33e0",
-  "last_message_id": "8b8bead0-9b10-4e74-a916-1fb2e2ea33e0",
-  "next_prompt": "Verify AIOS MVP reliability, atomic decision integrity, strict completion gate, and end-to-end manual bridge between Antigravity (Executor) and ChatGPT (Supervisor) on Windows 11.",
+  "iteration": 5,
+  "current_task_id": "TASK-RUN-20261130-052558-AF9A9C-003",
+  "last_report_id": "REP-AUDIT-004",
+  "last_decision_id": "b2d0c986-4c0b-49de-bb3e-356eb0200f92",
+  "last_message_id": "b2d0c986-4c0b-49de-bb3e-356eb0200f92",
+  "next_prompt": "AIOS SUPERVISOR ROUND 004 — ACCEPTANCE EVIDENCE ONLY.\n\nMục tiêu: hoàn tất kiểm chứng 6 acceptance criteria cho active run RUN-20261130-052558-AF9A9C. Không xây lại kiến trúc, không thêm dashboard, không tích hợp OpenAI API/Antigravity API trong vòng này.\n\n1. Giữ nguyên thay đổi Round 003 đã push. Không sửa code Round 003 nếu không phát hiện lỗi cụ thể. Không tự commit, push hoặc deploy.\n\n2. AC-01: Dùng virtual environment riêng; gỡ PYTHONPATH; chạy editable install với dev dependencies; kiểm tra cả python -m aios --help và aios --help; thực hiện CLI smoke workflow. Lưu log mới cùng exit code.\n\n3. AC-05: Dùng chính DecisionProtocol của Supervisor cho REP-AUDIT-003 trong inbox. Chạy ingest-decision, next và status; thực hiện hành động tiếp theo do AIOS giao; tạo report mới ghi lại kết quả. Phân biệt rõ test mô phỏng với bằng chứng manual bridge thực tế.\n\n4. AC-06: Bổ sung docs/troubleshooting.md và cập nhật README. Không tuyên bố hoàn tất tài liệu nếu chưa có hướng dẫn khắc phục các lỗi vận hành phổ biến.\n\n5. Evidence: Mỗi log cuối cùng phải được lưu thành file riêng, đăng ký hash sau khi nội dung hoàn tất và không được ghi đè. Tạo báo cáo evidence có đường dẫn, evidence_id, SHA-256 và tiêu chí được chứng minh. Không dùng file đang có INTEGRITY_MISMATCH để chứng minh tiêu chí.\n\n6. AC-02, AC-03, AC-04: Đối chiếu source và regression test hiện có; chỉ verify tiêu chí khi có evidence cụ thể, đúng run và hash hợp lệ. Không tự động đánh dấu tất cả tiêu chí là verified. Nếu chưa đủ bằng chứng cho bất kỳ tiêu chí nào, giữ verified=false và giải thích lý do.\n\n7. Chạy lại full pytest, CLI smoke test, aios verify và kiểm tra ZIP/manifest. Tạo reports/supervisor_audit/round004/ gồm execution_report_round4.json, gpt_review_packet_round4.md, các log bất biến, evidence manifest và known_issues.md. Chỉ báo cáo những gì đã thực sự chạy và có output.\n\n8. Kết thúc bằng READY_FOR_REVIEW. Không tự tuyên bố AIOS MVP hoàn thành; chờ GPT Supervisor kiểm định độc lập.",
   "goal_title": "AIOS MVP Reliability and Manual Bridge Acceptance",
-  "updated_at": "2026-11-30T05:53:01.545113Z"
+  "updated_at": "2026-11-30T06:05:22.183636Z"
 }

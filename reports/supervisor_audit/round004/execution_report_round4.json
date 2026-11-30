@@ -1,0 +1,79 @@
+{
+  "protocol_version": "1.0",
+  "report_id": "REP-AUDIT-004",
+  "run_id": "RUN-20261130-052558-AF9A9C",
+  "task_id": "TASK-RUN-20261130-052558-AF9A9C-003",
+  "execution_status": "READY_FOR_REVIEW",
+  "completed_items": [
+    "[VERIFIED] AC-01 (EV-CE20401D): Verified `python -m pip install -e .[dev]`, `pip check` (exit 0), `python -m aios --help`, `aios.exe --help`, and full CLI smoke workflow inside a clean virtual environment with PYTHONPATH unset (`ac01_clean_venv_cli.log`).",
+    "[VERIFIED] AC-02 (EV-8953B46C): Verified protocol validation, state machine, and decision integrity regression suites (`ac02_protocol_decision_integrity.log`, exit 0).",
+    "[VERIFIED] AC-03 (EV-BD9970CF): Verified atomic SQLite transaction, fault-injection rollback, and duplicate report protection (`ac03_atomic_transaction_rollback.log`, exit 0).",
+    "[VERIFIED] AC-04 (EV-EDB20BA2): Verified completion gate, evidence SHA-256 verification, and PacketGenerator streaming integrity (`ac04_completion_gate_evidence_integrity.log`, exit 0).",
+    "[VERIFIED] AC-05 (EV-33FB8BB4): Documented real Manual Bridge provenance (REP-AUDIT-003 -> ChatGPT Web -> b2d0c986-4c0b-49de-bb3e-356eb0200f92 -> aios ingest-decision -> TASK-RUN-20261130-052558-AF9A9C-003 -> Round 004 execution -> REP-AUDIT-004) in `ac05_manual_bridge_provenance.log`.",
+    "[VERIFIED] AC-06 (EV-63D45770): Added `docs/troubleshooting.md`, linked from `README.md`, and verified all 7 documentation files (`ac06_docs_check.log`).",
+    "[VERIFIED] Preserved historical Round 003 EV-A9B84D6E INTEGRITY_MISMATCH provenance without overwriting any registered evidence; saved final verification to `verify_final_round4.log`."
+  ],
+  "modified_files": [
+    "docs/troubleshooting.md",
+    "README.md",
+    "workspace/current/acceptance_criteria.yaml",
+    "reports/supervisor_audit/round004/ac01_clean_venv_cli.log",
+    "reports/supervisor_audit/round004/ac02_protocol_decision_integrity.log",
+    "reports/supervisor_audit/round004/ac03_atomic_transaction_rollback.log",
+    "reports/supervisor_audit/round004/ac04_completion_gate_evidence_integrity.log",
+    "reports/supervisor_audit/round004/ac05_manual_bridge_provenance.log",
+    "reports/supervisor_audit/round004/ac06_docs_check.log",
+    "reports/supervisor_audit/round004/pytest_full_round4.log",
+    "reports/supervisor_audit/round004/verify_final_round4.log",
+    "reports/supervisor_audit/round004/evidence_manifest.md",
+    "reports/supervisor_audit/round004/known_issues.md",
+    "reports/supervisor_audit/round004/execution_report_round4.json"
+  ],
+  "test_results": [
+    {
+      "name": "AC-01 clean venv & console entrypoint",
+      "passed": true,
+      "summary": "Clean venv install, pip check, aios.exe --help, python -m aios --help, and CLI smoke exited 0",
+      "command": "python -m venv + pip install -e .[dev] + aios.exe CLI smoke",
+      "output_ref": "reports/supervisor_audit/round004/ac01_clean_venv_cli.log"
+    },
+    {
+      "name": "pytest -v -ra (full suite)",
+      "passed": true,
+      "summary": "32 passed, 2 warnings (exit code 0)",
+      "command": "python -m pytest -v -ra",
+      "output_ref": "reports/supervisor_audit/round004/pytest_full_round4.log"
+    },
+    {
+      "name": "python -m aios verify",
+      "passed": true,
+      "summary": "State consistency verified (exit code 0)",
+      "command": "python -m aios verify",
+      "output_ref": "reports/supervisor_audit/round004/verify_final_round4.log"
+    }
+  ],
+  "evidence_references": [
+    "reports/supervisor_audit/round004/ac01_clean_venv_cli.log",
+    "reports/supervisor_audit/round004/ac02_protocol_decision_integrity.log",
+    "reports/supervisor_audit/round004/ac03_atomic_transaction_rollback.log",
+    "reports/supervisor_audit/round004/ac04_completion_gate_evidence_integrity.log",
+    "reports/supervisor_audit/round004/ac05_manual_bridge_provenance.log",
+    "reports/supervisor_audit/round004/ac06_docs_check.log",
+    "reports/supervisor_audit/round004/pytest_full_round4.log",
+    "reports/supervisor_audit/round004/verify_final_round4.log",
+    "reports/supervisor_audit/round004/evidence_manifest.md"
+  ],
+  "assumptions": [
+    "Round 004 did not modify core Round 003 architecture or add API automation; only `docs/troubleshooting.md` and `README.md` link were added."
+  ],
+  "unresolved_issues": [],
+  "technical_risks": [
+    "Historical Round 003 EV-A9B84D6E remains marked INTEGRITY_MISMATCH in the packet for audit provenance (not used for AC-01..AC-06)."
+  ],
+  "questions_for_supervisor": [
+    "Does Round 004 immutable evidence (`EV-CE20401D`, `EV-8953B46C`, `EV-BD9970CF`, `EV-EDB20BA2`, `EV-33FB8BB4`, `EV-63D45770`) satisfy all 6 acceptance criteria for COMPLETE?"
+  ],
+  "suggested_next_steps": [
+    "Await independent GPT Supervisor Decision Protocol v1.0 response on REP-AUDIT-004."
+  ]
+}

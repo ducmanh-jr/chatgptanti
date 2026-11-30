@@ -1,1 +1,36 @@
-criteria: []
+criteria:
+- id: AC-01
+  description: Editable installation và toàn bộ CLI hoạt động trên Windows 11 mà không
+    cần PYTHONPATH.
+  verified: false
+  evidence_ids: []
+  notes: null
+- id: AC-02
+  description: Protocol validation, state machine và decision integrity hoạt động
+    đúng, chống quyết định trùng report.
+  verified: false
+  evidence_ids: []
+  notes: null
+- id: AC-03
+  description: Decision processing có tính nguyên tử và phục hồi được khi gặp lỗi
+    giữa transaction.
+  verified: false
+  evidence_ids: []
+  notes: null
+- id: AC-04
+  description: Completion gate yêu cầu các acceptance criteria có bằng chứng hợp lệ,
+    đúng run và SHA-256 khớp.
+  verified: false
+  evidence_ids: []
+  notes: null
+- id: AC-05
+  description: Manual Bridge hỗ trợ một vòng trao đổi thực tế Executor -> Supervisor
+    -> Executor, packet đủ context và evidence được bảo vệ tính toàn vẹn.
+  verified: false
+  evidence_ids: []
+  notes: null
+- id: AC-06
+  description: Có tài liệu cài đặt, vận hành, kiểm thử và xử lý sự cố đầy đủ.
+  verified: false
+  evidence_ids: []
+  notes: null

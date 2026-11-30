@@ -1,0 +1,132 @@
+=== TIMESTAMP: 2026-11-30T12:51:28.133599+07:00 ===
+Python: 3.10.11 (tags/v3.10.11:7d4cc5a, Apr  5 2023, 00:38:17) [MSC v.1929 64 bit (AMD64)]
+Platform: Windows-10-10.0.26300-SP0
+
+>>> [setuptools_version] CMD: C:\Users\Admin\AppData\Local\Programs\Python\Python310\python.exe -c import setuptools; print('host setuptools:', setuptools.__version__) (EXIT 0)
+host setuptools: 65.5.0
+
+>>> [aios_deps] CMD: C:\Users\Admin\AppData\Local\Programs\Python\Python310\python.exe -c import pydantic, yaml, typer, rich, pytest; print('pydantic:', pydantic.__version__, 'yaml:', yaml.__version__, 'typer:', typer.__version__, 'pytest:', pytest.__version__) (EXIT 0)
+pydantic: 2.13.4 yaml: 6.0.3 typer: 0.25.1 pytest: 9.0.3
+
+>>> [pip_check] CMD: C:\Users\Admin\AppData\Local\Programs\Python\Python310\python.exe -m pip check (EXIT 1)
+roboflow 1.3.8 has requirement idna==3.7, but you have idna 3.19.
+roboflow 1.3.8 has requirement opencv-python-headless==4.10.0.84, but you have opencv-python-headless 4.11.0.86.
+pdfplumber 0.11.10 has requirement Pillow>=12.2.0, but you have pillow 11.3.0.
+paddlepaddle 2.6.2 has requirement protobuf<=3.20.2,>=3.1.0; platform_system == "Windows", but you have protobuf 5.29.6.
+
+=== TIMESTAMP: 2026-11-30T12:52:15.779744+07:00 ===
+=== CMD: C:\Users\Admin\AppData\Local\Programs\Python\Python310\python.exe -m pip install -e . -v ===
+Using pip 23.0.1 from C:\Users\Admin\AppData\Local\Programs\Python\Python310\lib\site-packages\pip (python 3.10)
+Obtaining file:///C:/Users/Admin/Downloads/chatgptanti
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Requirement already satisfied: rich>=13.0 in c:\users\admin\appdata\local\programs\python\python310\lib\site-packages (from aios==0.1.0) (15.0.0)
+Requirement already satisfied: typer>=0.12 in c:\users\admin\appdata\local\programs\python\python310\lib\site-packages (from aios==0.1.0) (0.25.1)
+Requirement already satisfied: pydantic>=2.0 in c:\users\admin\appdata\local\programs\python\python310\lib\site-packages (from aios==0.1.0) (2.13.4)
+Requirement already satisfied: PyYAML>=6.0 in c:\users\admin\appdata\roaming\python\python310\site-packages (from aios==0.1.0) (6.0.3)
+Requirement already satisfied: typing-extensions>=4.14.1 in c:\users\admin\appdata\local\programs\python\python310\lib\site-packages (from pydantic>=2.0->aios==0.1.0) (4.15.0)
+Requirement already satisfied: pydantic-core==2.46.4 in c:\users\admin\appdata\local\programs\python\python310\lib\site-packages (from pydantic>=2.0->aios==0.1.0) (2.46.4)
+Requirement already satisfied: annotated-types>=0.6.0 in c:\users\admin\appdata\local\programs\python\python310\lib\site-packages (from pydantic>=2.0->aios==0.1.0) (0.7.0)
+Requirement already satisfied: typing-inspection>=0.4.2 in c:\users\admin\appdata\local\programs\python\python310\lib\site-packages (from pydantic>=2.0->aios==0.1.0) (0.4.2)
+Requirement already satisfied: markdown-it-py>=2.2.0 in c:\users\admin\appdata\local\programs\python\python310\lib\site-packages (from rich>=13.0->aios==0.1.0) (4.2.0)
+Requirement already satisfied: pygments<3.0.0,>=2.13.0 in c:\users\admin\appdata\roaming\python\python310\site-packages (from rich>=13.0->aios==0.1.0) (2.20.0)
+Requirement already satisfied: annotated-doc>=0.0.2 in c:\users\admin\appdata\local\programs\python\python310\lib\site-packages (from typer>=0.12->aios==0.1.0) (0.0.4)
+Requirement already satisfied: shellingham>=1.3.0 in c:\users\admin\appdata\local\programs\python\python310\lib\site-packages (from typer>=0.12->aios==0.1.0) (1.5.4)
+Requirement already satisfied: click>=8.2.1 in c:\users\admin\appdata\local\programs\python\python310\lib\site-packages (from typer>=0.12->aios==0.1.0) (8.5.0)
+Requirement already satisfied: mdurl~=0.1 in c:\users\admin\appdata\local\programs\python\python310\lib\site-packages (from markdown-it-py>=2.2.0->rich>=13.0->aios==0.1.0) (0.1.2)
+Building wheels for collected packages: aios
+  Building editable for aios (pyproject.toml): started
+  Building editable for aios (pyproject.toml): finished with status 'done'
+  Created wheel for aios: filename=aios-0.1.0-0.editable-py3-none-any.whl size=3068 sha256=42b68934b05cd62bd4b45e590cd97f86845a18facf5cab1b6c6b58eeacf74437
+  Stored in directory: C:\Users\Admin\AppData\Local\Temp\pip-ephem-wheel-cache-7q9857d9\wheels\b0\5b\fd\a5c77ae79c2883c6360d43d93716af11f687fa77aadb86b130
+Successfully built aios
+Installing collected packages: aios
+  Attempting uninstall: aios
+    Found existing installation: aios 0.1.0
+    Uninstalling aios-0.1.0:
+      Removing file or directory c:\users\admin\appdata\local\programs\python\python310\lib\site-packages\__editable__.aios-0.1.0.pth
+      Removing file or directory c:\users\admin\appdata\local\programs\python\python310\lib\site-packages\aios-0.1.0.dist-info\
+      Removing file or directory c:\users\admin\appdata\local\programs\python\python310\scripts\aios.exe
+      Successfully uninstalled aios-0.1.0
+Successfully installed aios-0.1.0
+
+  Running command pip subprocess to install build dependencies
+  Collecting setuptools<82,>=65.0
+    Downloading setuptools-81.0.0-py3-none-any.whl (1.1 MB)
+       ---------------------------------------- 1.1/1.1 MB 103.4 kB/s eta 0:00:00
+  Installing collected packages: setuptools
+  Successfully installed setuptools-81.0.0
+
+  [notice] A new release of pip is available: 23.0.1 -> 26.3
+  [notice] To update, run: python.exe -m pip install --upgrade pip
+  Running command Checking if build backend supports build_editable
+  Running command Getting requirements to build editable
+  running egg_info
+  writing src\aios.egg-info\PKG-INFO
+  writing dependency_links to src\aios.egg-info\dependency_links.txt
+  writing entry points to src\aios.egg-info\entry_points.txt
+  writing requirements to src\aios.egg-info\requires.txt
+  writing top-level names to src\aios.egg-info\top_level.txt
+  reading manifest file 'src\aios.egg-info\SOURCES.txt'
+  writing manifest file 'src\aios.egg-info\SOURCES.txt'
+  Running command Preparing editable metadata (pyproject.toml)
+  running dist_info
+  creating C:\Users\Admin\AppData\Local\Temp\pip-modern-metadata-yp7_6j5z\aios.egg-info
+  writing C:\Users\Admin\AppData\Local\Temp\pip-modern-metadata-yp7_6j5z\aios.egg-info\PKG-INFO
+  writing dependency_links to C:\Users\Admin\AppData\Local\Temp\pip-modern-metadata-yp7_6j5z\aios.egg-info\dependency_links.txt
+  writing entry points to C:\Users\Admin\AppData\Local\Temp\pip-modern-metadata-yp7_6j5z\aios.egg-info\entry_points.txt
+  writing requirements to C:\Users\Admin\AppData\Local\Temp\pip-modern-metadata-yp7_6j5z\aios.egg-info\requires.txt
+  writing top-level names to C:\Users\Admin\AppData\Local\Temp\pip-modern-metadata-yp7_6j5z\aios.egg-info\top_level.txt
+  writing manifest file 'C:\Users\Admin\AppData\Local\Temp\pip-modern-metadata-yp7_6j5z\aios.egg-info\SOURCES.txt'
+  reading manifest file 'C:\Users\Admin\AppData\Local\Temp\pip-modern-metadata-yp7_6j5z\aios.egg-info\SOURCES.txt'
+  writing manifest file 'C:\Users\Admin\AppData\Local\Temp\pip-modern-metadata-yp7_6j5z\aios.egg-info\SOURCES.txt'
+  creating 'C:\Users\Admin\AppData\Local\Temp\pip-modern-metadata-yp7_6j5z\aios-0.1.0.dist-info'
+  Running command Building editable for aios (pyproject.toml)
+  running editable_wheel
+  creating C:\Users\Admin\AppData\Local\Temp\pip-wheel-az_7txfd\.tmp-uzi5ysrh\aios.egg-info
+  writing C:\Users\Admin\AppData\Local\Temp\pip-wheel-az_7txfd\.tmp-uzi5ysrh\aios.egg-info\PKG-INFO
+  writing dependency_links to C:\Users\Admin\AppData\Local\Temp\pip-wheel-az_7txfd\.tmp-uzi5ysrh\aios.egg-info\dependency_links.txt
+  writing entry points to C:\Users\Admin\AppData\Local\Temp\pip-wheel-az_7txfd\.tmp-uzi5ysrh\aios.egg-info\entry_points.txt
+  writing requirements to C:\Users\Admin\AppData\Local\Temp\pip-wheel-az_7txfd\.tmp-uzi5ysrh\aios.egg-info\requires.txt
+  writing top-level names to C:\Users\Admin\AppData\Local\Temp\pip-wheel-az_7txfd\.tmp-uzi5ysrh\aios.egg-info\top_level.txt
+  writing manifest file 'C:\Users\Admin\AppData\Local\Temp\pip-wheel-az_7txfd\.tmp-uzi5ysrh\aios.egg-info\SOURCES.txt'
+  reading manifest file 'C:\Users\Admin\AppData\Local\Temp\pip-wheel-az_7txfd\.tmp-uzi5ysrh\aios.egg-info\SOURCES.txt'
+  writing manifest file 'C:\Users\Admin\AppData\Local\Temp\pip-wheel-az_7txfd\.tmp-uzi5ysrh\aios.egg-info\SOURCES.txt'
+  creating 'C:\Users\Admin\AppData\Local\Temp\pip-wheel-az_7txfd\.tmp-uzi5ysrh\aios-0.1.0.dist-info'
+  creating C:\Users\Admin\AppData\Local\Temp\pip-wheel-az_7txfd\.tmp-uzi5ysrh\aios-0.1.0.dist-info\WHEEL
+  running build_py
+  running egg_info
+  creating C:\Users\Admin\AppData\Local\Temp\tmpnrddnm3t.build-temp\aios.egg-info
+  writing C:\Users\Admin\AppData\Local\Temp\tmpnrddnm3t.build-temp\aios.egg-info\PKG-INFO
+  writing dependency_links to C:\Users\Admin\AppData\Local\Temp\tmpnrddnm3t.build-temp\aios.egg-info\dependency_links.txt
+  writing entry points to C:\Users\Admin\AppData\Local\Temp\tmpnrddnm3t.build-temp\aios.egg-info\entry_points.txt
+  writing requirements to C:\Users\Admin\AppData\Local\Temp\tmpnrddnm3t.build-temp\aios.egg-info\requires.txt
+  writing top-level names to C:\Users\Admin\AppData\Local\Temp\tmpnrddnm3t.build-temp\aios.egg-info\top_level.txt
+  writing manifest file 'C:\Users\Admin\AppData\Local\Temp\tmpnrddnm3t.build-temp\aios.egg-info\SOURCES.txt'
+  reading manifest file 'C:\Users\Admin\AppData\Local\Temp\tmpnrddnm3t.build-temp\aios.egg-info\SOURCES.txt'
+  writing manifest file 'C:\Users\Admin\AppData\Local\Temp\tmpnrddnm3t.build-temp\aios.egg-info\SOURCES.txt'
+
+          Editable install will be performed using .pth file to extend `sys.path` with:
+          ['src']
+
+  Options like `package-data`, `include/exclude-package-data` or
+  `packages.find.exclude/include` may have no effect.
+
+  adding '__editable__.aios-0.1.0.pth'
+  creating 'C:\\Users\\Admin\\AppData\\Local\\Temp\\pip-wheel-az_7txfd\\.tmp-uzi5ysrh\\aios-0.1.0-0.editable-py3-none-any.whl' and adding 'C:\\Users\\Admin\\AppData\\Local\\Temp\\tmpigjzz42laios-0.1.0-0.editable-py3-none-any.whl' to it
+  adding 'aios-0.1.0.dist-info/METADATA'
+  adding 'aios-0.1.0.dist-info/WHEEL'
+  adding 'aios-0.1.0.dist-info/entry_points.txt'
+  adding 'aios-0.1.0.dist-info/top_level.txt'
+  adding 'aios-0.1.0.dist-info/RECORD'
+
+[notice] A new release of pip is available: 23.0.1 -> 26.3
+[notice] To update, run: python.exe -m pip install --upgrade pip
+
+=== EXIT_CODE: 0 ===

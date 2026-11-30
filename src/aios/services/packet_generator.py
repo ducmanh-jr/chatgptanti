@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 from typing import Optional
 
@@ -301,7 +302,7 @@ class PacketGenerator:
         return "\n".join(lines) + "\n"
 
     def _format_evidence_content(self, ev: EvidenceRecord) -> tuple[list[str], Optional[str]]:
-        """Embed text evidence inline (bounded & redacted) or return an attachment manifest entry."""
+        """Stream-verify SHA-256 and embed bounded, redacted text evidence from the same file handle."""
         try:
             resolved = resolve_safe_path(self.config.root_dir, ev.file_path)
         except Exception:
@@ -310,20 +311,40 @@ class PacketGenerator:
         if not resolved.exists() or not resolved.is_file() or is_sensitive_file(resolved):
             return [], f"- `{ev.evidence_id}`: `{ev.file_path}` (missing or restricted)"
 
-        size = resolved.stat().st_size
-        if resolved.suffix.lower() not in _TEXT_EVIDENCE_SUFFIXES:
-            return [], f"- `{ev.evidence_id}` ({ev.title}): `{ev.file_path}` ({size} bytes, binary, sha256=`{ev.sha256[:12]}...`)"
+        is_text = resolved.suffix.lower() in _TEXT_EVIDENCE_SUFFIXES
+        digest = hashlib.sha256()
+        preview_buf = bytearray()
+        total_size = 0
 
-        raw_text = resolved.read_text(encoding="utf-8", errors="replace")
-        raw_lines = raw_text.splitlines()
-        truncated = len(raw_text.encode("utf-8")) > _MAX_INLINE_BYTES or len(raw_lines) > _MAX_INLINE_LINES
-        excerpt_lines = raw_lines[:_MAX_INLINE_LINES]
-        excerpt = "\n".join(excerpt_lines)
-        if len(excerpt.encode("utf-8")) > _MAX_INLINE_BYTES:
-            excerpt = excerpt.encode("utf-8")[:_MAX_INLINE_BYTES].decode("utf-8", errors="ignore")
+        with resolved.open("rb") as handle:
+            while True:
+                chunk = handle.read(65536)
+                if not chunk:
+                    break
+                digest.update(chunk)
+                total_size += len(chunk)
+                if is_text and len(preview_buf) <= _MAX_INLINE_BYTES:
+                    remaining = (_MAX_INLINE_BYTES + 1) - len(preview_buf)
+                    preview_buf.extend(chunk[:remaining])
+
+        actual_sha256 = digest.hexdigest()
+        if actual_sha256 != ev.sha256:
+            msg = (
+                f"- **INTEGRITY_MISMATCH**: `{ev.evidence_id}` (`{ev.file_path}`) "
+                f"expected sha256=`{ev.sha256[:12]}...`, actual=`{actual_sha256[:12]}...`. Content omitted."
+            )
+            return [msg], f"- [INTEGRITY_MISMATCH] `{ev.evidence_id}`: `{ev.file_path}`"
+
+        if not is_text:
+            return [], f"- `{ev.evidence_id}` ({ev.title}): `{ev.file_path}` ({total_size} bytes, binary, sha256=`{ev.sha256[:12]}...`)"
+
+        decoded = bytes(preview_buf[:_MAX_INLINE_BYTES]).decode("utf-8", errors="replace")
+        raw_lines = decoded.splitlines()
+        truncated = total_size > _MAX_INLINE_BYTES or len(raw_lines) > _MAX_INLINE_LINES
+        excerpt = "\n".join(raw_lines[:_MAX_INLINE_LINES])
 
         block = [
-            f"```text",
+            "```text",
             redact_secrets(excerpt),
             "```",
         ]
@@ -331,6 +352,6 @@ class PacketGenerator:
         if truncated:
             manifest = (
                 f"- `{ev.evidence_id}` ({ev.title}): `{ev.file_path}` "
-                f"({size} bytes, truncated inline — attach full file if needed)"
+                f"({total_size} bytes, truncated inline — attach full file if needed)"
             )
         return block, manifest

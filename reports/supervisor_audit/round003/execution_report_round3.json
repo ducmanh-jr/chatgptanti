@@ -1,0 +1,71 @@
+{
+  "protocol_version": "1.0",
+  "report_id": "REP-AUDIT-003",
+  "run_id": "RUN-20261130-052558-AF9A9C",
+  "task_id": "TASK-RUN-20261130-052558-AF9A9C-002",
+  "execution_status": "READY_FOR_REVIEW",
+  "completed_items": [
+    "[VERIFIED] Task 1: Set official goal 'AIOS MVP Reliability and Manual Bridge Acceptance' and 6 acceptance criteria (AC-01..AC-06) on active run RUN-20261130-052558-AF9A9C (kept 0/6 verified pending Supervisor review).",
+    "[VERIFIED] Task 2: Updated PacketGenerator._format_evidence_content() to stream-hash SHA-256 and extract bounded text preview from a single opened file handle, flagging INTEGRITY_MISMATCH and omitting content on mismatch.",
+    "[VERIFIED] Task 2: Added 3 regression tests in tests/test_round3_evidence_integrity.py (tampered evidence, large >20KB file streaming/manifest, secret-bearing evidence).",
+    "[VERIFIED] Task 3: Audited dependency environment (host setuptools=65.5.0; torch<82 warning isolated to PEP 517 build isolation) and constrained pyproject.toml build-system to 'setuptools>=65.0,<82'.",
+    "[VERIFIED] Task 4 & 5: Executed full pytest, editable install, verify, ZIP integrity check, and generated Round 003 artifacts."
+  ],
+  "modified_files": [
+    "pyproject.toml",
+    "src/aios/services/packet_generator.py",
+    "tests/test_round3_evidence_integrity.py",
+    "workspace/current/goal.md",
+    "workspace/current/acceptance_criteria.yaml",
+    "reports/supervisor_audit/round003/execution_report_round3.json",
+    "reports/supervisor_audit/round003/known_issues.md"
+  ],
+  "test_results": [
+    {
+      "name": "pytest -v -ra (full suite)",
+      "passed": true,
+      "summary": "32 passed, 2 warnings (exit code 0)",
+      "command": "python -m pytest -v -ra",
+      "output_ref": "reports/supervisor_audit/round003/pytest.log"
+    },
+    {
+      "name": "evidence_integrity_tests",
+      "passed": true,
+      "summary": "3 passed in test_round3_evidence_integrity.py (exit code 0)",
+      "command": "python -m pytest tests/test_round3_evidence_integrity.py -v -ra",
+      "output_ref": "reports/supervisor_audit/round003/evidence_integrity_tests.log"
+    },
+    {
+      "name": "pip install -e . -v",
+      "passed": true,
+      "summary": "Editable install with setuptools>=65.0,<82 exited 0",
+      "command": "python -m pip install -e . -v",
+      "output_ref": "reports/supervisor_audit/round003/dependency_audit.log"
+    },
+    {
+      "name": "python -m aios verify",
+      "passed": true,
+      "summary": "State consistency verified (exit code 0)",
+      "command": "python -m aios verify",
+      "output_ref": "reports/supervisor_audit/round003/verify.log"
+    }
+  ],
+  "evidence_references": [
+    "reports/supervisor_audit/round003/pytest.log",
+    "reports/supervisor_audit/round003/evidence_integrity_tests.log",
+    "reports/supervisor_audit/round003/dependency_audit.log",
+    "reports/supervisor_audit/round003/verify.log",
+    "reports/supervisor_audit/round003/known_issues.md"
+  ],
+  "assumptions": [
+    "All 6 acceptance criteria remain unverified (0/6) until GPT Supervisor reviews Round 003 evidence."
+  ],
+  "unresolved_issues": [],
+  "technical_risks": [],
+  "questions_for_supervisor": [
+    "Does Round 003 evidence satisfy AC-01 through AC-06, and may we proceed to verify criteria and prepare for Round 004?"
+  ],
+  "suggested_next_steps": [
+    "Await independent GPT Supervisor Decision Protocol v1.0 response on REP-AUDIT-003."
+  ]
+}

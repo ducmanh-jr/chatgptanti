@@ -1,3 +1,3 @@
-# AIOS Ultimate Goal
+# AIOS MVP Reliability and Manual Bridge Acceptance
 
-_No goal set yet. Run `aios goal set` to define the objective._
+Verify AIOS MVP reliability, atomic decision integrity, strict completion gate, and end-to-end manual bridge between Antigravity (Executor) and ChatGPT (Supervisor) on Windows 11.

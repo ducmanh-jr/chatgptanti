@@ -11,6 +11,41 @@
       "title": "ExecutionStatus",
       "type": "string"
     },
+    "Rebuttal": {
+      "additionalProperties": false,
+      "description": "Structured technical objection/rebuttal from Executor to a Supervisor decision.",
+      "properties": {
+        "decision_id": {
+          "minLength": 1,
+          "title": "Decision Id",
+          "type": "string"
+        },
+        "technical_argument": {
+          "minLength": 1,
+          "title": "Technical Argument",
+          "type": "string"
+        },
+        "evidence_references": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence References",
+          "type": "array"
+        },
+        "alternative_proposal": {
+          "minLength": 1,
+          "title": "Alternative Proposal",
+          "type": "string"
+        }
+      },
+      "required": [
+        "decision_id",
+        "technical_argument",
+        "alternative_proposal"
+      ],
+      "title": "Rebuttal",
+      "type": "object"
+    },
     "TestResult": {
       "additionalProperties": false,
       "description": "Structured outcome of a test or verification check.",
@@ -154,6 +189,13 @@
         "type": "string"
       },
       "title": "Questions For Supervisor",
+      "type": "array"
+    },
+    "rebuttals": {
+      "items": {
+        "$ref": "#/$defs/Rebuttal"
+      },
+      "title": "Rebuttals",
       "type": "array"
     },
     "suggested_next_steps": {

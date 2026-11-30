@@ -6,15 +6,25 @@ from pathlib import Path
 from typing import Optional
 
 from aios.config import AIOSConfig, resolve_safe_path
-from aios.core.exceptions import SecurityViolationError
-from aios.core.models import RunStatus, WorkspaceState, utc_now
+from aios.core.exceptions import (
+    DecisionRejectedError,
+    ProtocolValidationError,
+    StateTransitionError,
+)
+from aios.core.models import EvidenceRecord, RunStatus, WorkspaceState, utc_now
 from aios.core.state_machine import RunStateMachine
-from aios.protocols.report import ExecutionReportProtocol
+from aios.protocols.report import ExecutionReportProtocol, ExecutionStatus
 from aios.services.history_manager import HistoryManager
 from aios.services.security import is_sensitive_file, redact_secrets
 from aios.services.workspace import WorkspaceService
 from aios.storage.database import Database
 from aios.storage.repositories import AIOSRepository
+
+_TEXT_EVIDENCE_SUFFIXES = frozenset({
+    ".log", ".txt", ".md", ".json", ".yaml", ".yml", ".py", ".csv", ".diff", ".patch", ".toml", ".ini"
+})
+_MAX_INLINE_BYTES = 8192
+_MAX_INLINE_LINES = 120
 
 
 class PacketGenerator:
@@ -32,15 +42,52 @@ class PacketGenerator:
         diff_text: Optional[str] = None,
         output_path: Optional[Path] = None,
     ) -> Path:
-        """Persist an ExecutionReport, transition state to AWAITING_REVIEW, and write the packet."""
+        """Persist an ExecutionReport, enforce lifecycle rules, and write the review packet."""
         state = self.workspace.ensure_initialized()
         if report.run_id != state.run_id:
             raise ValueError(
                 f"Report run_id '{report.run_id}' does not match active run_id '{state.run_id}'."
             )
 
-        if self.repo.get_report(report.report_id) is None:
+        existing = self.repo.get_report(report.report_id)
+        if existing is not None:
+            if existing.model_dump(exclude={"created_at"}) != report.model_dump(exclude={"created_at"}):
+                raise ProtocolValidationError(
+                    f"Duplicate report_id '{report.report_id}' with altered content is forbidden."
+                )
+            if self.repo.has_decision_for_report(report.report_id):
+                raise DecisionRejectedError(
+                    f"Report '{report.report_id}' has already received a Supervisor decision."
+                )
+        else:
             self.repo.save_report(report)
+
+        if report.execution_status != ExecutionStatus.READY_FOR_REVIEW:
+            target_map = {
+                ExecutionStatus.IN_PROGRESS: RunStatus.EXECUTING,
+                ExecutionStatus.BLOCKED: RunStatus.BLOCKED,
+                ExecutionStatus.FAILED: RunStatus.FAILED,
+            }
+            target_status = target_map[report.execution_status]
+            if state.status != target_status:
+                transition = RunStateMachine.transition(
+                    run_id=state.run_id,
+                    from_status=state.status,
+                    to_status=target_status,
+                    reason=f"Recorded {report.execution_status.value} report {report.report_id}.",
+                    triggered_by="executor",
+                )
+                self.repo.save_transition(transition)
+                state.status = target_status
+            state.last_report_id = report.report_id
+            state.current_task_id = report.task_id
+            state.updated_at = utc_now()
+            self.repo.update_run(state)
+            self.workspace.sync_state_file(state)
+            raise StateTransitionError(
+                f"Report '{report.report_id}' has execution_status='{report.execution_status.value}'. "
+                "Only READY_FOR_REVIEW reports can transition to AWAITING_REVIEW."
+            )
 
         if state.status != RunStatus.AWAITING_REVIEW:
             transition = RunStateMachine.transition(
@@ -84,11 +131,12 @@ class PacketGenerator:
         report: ExecutionReportProtocol,
         diff_text: Optional[str] = None,
     ) -> str:
-        """Render the Markdown review packet with all secrets redacted."""
+        """Render the Markdown review packet with inline text evidence and redacted secrets."""
         goal_text = redact_secrets(self.workspace.load_goal_text().strip())
         criteria = self.workspace.load_acceptance_criteria()
         decisions = self.repo.list_decisions(state.run_id)
         evidence_list = self.repo.list_evidence(state.run_id)
+        pending_updates = self.repo.list_pending_acceptance_updates(state.run_id)
 
         safe_files = []
         for fpath in report.modified_files:
@@ -102,6 +150,7 @@ class PacketGenerator:
             "",
             "## 1. Run Metadata",
             f"- **run_id**: `{state.run_id}`",
+            f"- **state.status**: `{state.status.value}`",
             f"- **report_id**: `{report.report_id}`",
             f"- **task_id**: `{report.task_id}`",
             f"- **iteration**: `{state.iteration}`",
@@ -121,11 +170,18 @@ class PacketGenerator:
         else:
             lines.append("- _No structured acceptance criteria defined._")
 
-        lines.extend(["", "## 4. Recent Supervisor Decisions"])
-        if decisions:
-            for dec in decisions[-3:]:
+        if pending_updates:
+            lines.extend(["", "### Pending Acceptance Criteria Updates (Awaiting Human Approval)"])
+            for upd in pending_updates:
                 lines.append(
-                    f"- `{dec.message_id}` ({dec.decision.value}, report `{dec.based_on_report_id}`): "
+                    f"- From `{upd['decision_message_id']}` [{upd['status']}]: {redact_secrets(upd['update_text'])}"
+                )
+
+        lines.extend(["", "## 4. Full Supervisor Decision History"])
+        if decisions:
+            for idx, dec in enumerate(decisions, start=1):
+                lines.append(
+                    f"- #{idx} `{dec.message_id}` ({dec.decision.value}, report `{dec.based_on_report_id}`): "
                     f"{redact_secrets(dec.summary)}"
                 )
         else:
@@ -155,14 +211,28 @@ class PacketGenerator:
         else:
             lines.append("- _No test results reported._")
 
-        lines.extend(["", "## 8. Evidence References"])
-        if report.evidence_references or evidence_list:
+        lines.extend(["", "## 8. Evidence & Inline Content"])
+        attachment_manifest: list[str] = []
+        if evidence_list:
+            for ev in evidence_list:
+                lines.append(
+                    f"- Registered `{ev.evidence_id}`: {redact_secrets(ev.title)} "
+                    f"(`{ev.file_path}`, sha256=`{ev.sha256[:12]}...`)"
+                )
+                inline_block, manifest_entry = self._format_evidence_content(ev)
+                if inline_block:
+                    lines.extend(inline_block)
+                if manifest_entry:
+                    attachment_manifest.append(manifest_entry)
+        elif report.evidence_references:
             for ref in report.evidence_references:
                 lines.append(f"- Ref: `{redact_secrets(ref)}`")
-            for ev in evidence_list:
-                lines.append(f"- Registered `{ev.evidence_id}`: {redact_secrets(ev.title)} (`{ev.file_path}`, sha256=`{ev.sha256[:12]}...`)")
         else:
             lines.append("- _No evidence attached._")
+
+        if attachment_manifest:
+            lines.extend(["", "### Attachment Manifest (Manual Upload Required for Large/Binary Files)"])
+            lines.extend(attachment_manifest)
 
         if report.git_diff_reference or diff_text:
             lines.extend(["", "## 9. Git Diff / Code Changes"])
@@ -171,7 +241,14 @@ class PacketGenerator:
             if diff_text:
                 lines.extend(["```diff", redact_secrets(diff_text.strip()), "```"])
 
-        lines.extend(["", "## 10. Unresolved Issues, Risks & Questions"])
+        lines.extend(["", "## 10. Unresolved Issues, Risks, Rebuttals & Questions"])
+        if report.rebuttals:
+            lines.append("### Executor Technical Rebuttals")
+            for reb in report.rebuttals:
+                lines.append(
+                    f"- Against `{reb.decision_id}`: {redact_secrets(reb.technical_argument)} | "
+                    f"Alternative: {redact_secrets(reb.alternative_proposal)}"
+                )
         if report.unresolved_issues:
             lines.append("### Unresolved Issues")
             for issue in report.unresolved_issues:
@@ -184,7 +261,12 @@ class PacketGenerator:
             lines.append("### Questions for Supervisor")
             for q in report.questions_for_supervisor:
                 lines.append(f"- {redact_secrets(q)}")
-        if not (report.unresolved_issues or report.technical_risks or report.questions_for_supervisor):
+        if not (
+            report.rebuttals
+            or report.unresolved_issues
+            or report.technical_risks
+            or report.questions_for_supervisor
+        ):
             lines.append("- _None._")
 
         lines.extend(
@@ -217,3 +299,38 @@ class PacketGenerator:
             ]
         )
         return "\n".join(lines) + "\n"
+
+    def _format_evidence_content(self, ev: EvidenceRecord) -> tuple[list[str], Optional[str]]:
+        """Embed text evidence inline (bounded & redacted) or return an attachment manifest entry."""
+        try:
+            resolved = resolve_safe_path(self.config.root_dir, ev.file_path)
+        except Exception:
+            return [], f"- `{ev.evidence_id}`: `{ev.file_path}` (path outside root)"
+
+        if not resolved.exists() or not resolved.is_file() or is_sensitive_file(resolved):
+            return [], f"- `{ev.evidence_id}`: `{ev.file_path}` (missing or restricted)"
+
+        size = resolved.stat().st_size
+        if resolved.suffix.lower() not in _TEXT_EVIDENCE_SUFFIXES:
+            return [], f"- `{ev.evidence_id}` ({ev.title}): `{ev.file_path}` ({size} bytes, binary, sha256=`{ev.sha256[:12]}...`)"
+
+        raw_text = resolved.read_text(encoding="utf-8", errors="replace")
+        raw_lines = raw_text.splitlines()
+        truncated = len(raw_text.encode("utf-8")) > _MAX_INLINE_BYTES or len(raw_lines) > _MAX_INLINE_LINES
+        excerpt_lines = raw_lines[:_MAX_INLINE_LINES]
+        excerpt = "\n".join(excerpt_lines)
+        if len(excerpt.encode("utf-8")) > _MAX_INLINE_BYTES:
+            excerpt = excerpt.encode("utf-8")[:_MAX_INLINE_BYTES].decode("utf-8", errors="ignore")
+
+        block = [
+            f"```text",
+            redact_secrets(excerpt),
+            "```",
+        ]
+        manifest = None
+        if truncated:
+            manifest = (
+                f"- `{ev.evidence_id}` ({ev.title}): `{ev.file_path}` "
+                f"({size} bytes, truncated inline — attach full file if needed)"
+            )
+        return block, manifest

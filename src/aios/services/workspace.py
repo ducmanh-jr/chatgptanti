@@ -8,8 +8,12 @@ from typing import Optional
 
 import yaml
 
-from aios.config import AIOSConfig
-from aios.core.exceptions import WorkspaceNotInitializedError
+from aios.config import AIOSConfig, resolve_safe_path
+from aios.core.exceptions import (
+    CompletionCriteriaNotMetError,
+    StateTransitionError,
+    WorkspaceNotInitializedError,
+)
 from aios.core.models import (
     AcceptanceCriterion,
     RunStatus,
@@ -18,6 +22,7 @@ from aios.core.models import (
 )
 from aios.core.state_machine import RunStateMachine
 from aios.protocols.task import Priority, TaskProtocol
+from aios.services.evidence_manager import compute_sha256
 from aios.storage.database import Database
 from aios.storage.repositories import AIOSRepository
 
@@ -43,6 +48,7 @@ class WorkspaceService:
             raise WorkspaceNotInitializedError(
                 f"AIOS workspace is not initialized at '{self.config.workspace_dir}'. Run 'aios init' first."
             )
+        self.db.initialize()
         state = self.repo.get_latest_run()
         if state is None:
             raise WorkspaceNotInitializedError(
@@ -161,16 +167,32 @@ class WorkspaceService:
     def mark_criterion_verified(
         self,
         criterion_id: str,
-        evidence_id: Optional[str] = None,
+        evidence_id: str,
         notes: Optional[str] = None,
     ) -> list[AcceptanceCriterion]:
-        """Mark an acceptance criterion as verified and attach optional evidence_id."""
+        """Mark an acceptance criterion as verified after validating its evidence."""
+        state = self.ensure_initialized()
+        ev = self.repo.get_evidence(evidence_id)
+        if ev is None:
+            raise CompletionCriteriaNotMetError(f"Evidence '{evidence_id}' not found.")
+        if ev.run_id != state.run_id:
+            raise CompletionCriteriaNotMetError(
+                f"Evidence '{evidence_id}' belongs to run '{ev.run_id}', not active run '{state.run_id}'."
+            )
+        ev_path = resolve_safe_path(self.config.root_dir, ev.file_path)
+        if not ev_path.exists() or not ev_path.is_file():
+            raise CompletionCriteriaNotMetError(f"Evidence file missing on disk: '{ev.file_path}'.")
+        if compute_sha256(ev_path) != ev.sha256:
+            raise CompletionCriteriaNotMetError(
+                f"Evidence '{evidence_id}' SHA-256 mismatch: file '{ev.file_path}' was modified after registration."
+            )
+
         criteria = self.load_acceptance_criteria()
         found = False
         for item in criteria:
             if item.id == criterion_id:
                 item.verified = True
-                if evidence_id and evidence_id not in item.evidence_ids:
+                if evidence_id not in item.evidence_ids:
                     item.evidence_ids.append(evidence_id)
                 if notes:
                     item.notes = notes
@@ -180,6 +202,28 @@ class WorkspaceService:
             raise ValueError(f"Acceptance criterion '{criterion_id}' not found.")
         self.save_acceptance_criteria(criteria)
         return criteria
+
+    def resume_run(self, reason: str) -> WorkspaceState:
+        """Explicitly resume a run from BLOCKED or HUMAN_APPROVAL_REQUIRED to EXECUTING."""
+        state = self.ensure_initialized()
+        if state.status not in {RunStatus.BLOCKED, RunStatus.HUMAN_APPROVAL_REQUIRED}:
+            raise StateTransitionError(
+                f"Cannot resume run '{state.run_id}' from status '{state.status.value}'. "
+                "Resume is only allowed from BLOCKED or HUMAN_APPROVAL_REQUIRED."
+            )
+        transition = RunStateMachine.transition(
+            run_id=state.run_id,
+            from_status=state.status,
+            to_status=RunStatus.EXECUTING,
+            reason=reason,
+            triggered_by="user",
+        )
+        self.repo.save_transition(transition)
+        state.status = RunStatus.EXECUTING
+        state.updated_at = utc_now()
+        self.repo.update_run(state)
+        self.sync_state_file(state)
+        return state
 
     def sync_state_file(self, state: WorkspaceState) -> None:
         """Mirror SQLite state to workspace/current/state.json."""

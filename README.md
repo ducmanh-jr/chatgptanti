@@ -26,15 +26,15 @@ cd C:\Users\Admin\Downloads\chatgptanti
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# 3. Install dependencies
-pip install pydantic PyYAML typer rich pytest
+# 3. Install AIOS in editable mode with dev dependencies
+python -m pip install -e .[dev]
 ```
 
-You can run the CLI via `python -m aios` (or `aios` if installed in editable mode):
+Once installed, run the CLI directly using `python -m aios` or `aios` (no `PYTHONPATH` required):
 
 ```powershell
-$env:PYTHONPATH = "src"
 python -m aios --help
+aios --help
 ```
 
 ## Quickstart

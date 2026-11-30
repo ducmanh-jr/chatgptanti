@@ -22,8 +22,10 @@ app = typer.Typer(
 )
 goal_app = typer.Typer(help="Manage the ultimate goal and acceptance criteria.")
 evidence_app = typer.Typer(help="Manage technical evidence artifacts.")
+criteria_app = typer.Typer(help="List and verify acceptance criteria.")
 app.add_typer(goal_app, name="goal")
 app.add_typer(evidence_app, name="evidence")
+app.add_typer(criteria_app, name="criteria")
 
 console = Console()
 
@@ -283,6 +285,64 @@ def evidence_add(
         )
         console.print(f"[green]Evidence registered:[/green] {rec.evidence_id} ({rec.file_path})")
     except (AIOSError, FileNotFoundError) as exc:
+        _fail(str(exc))
+
+
+@criteria_app.command("list")
+def criteria_list(
+    root: Optional[Path] = typer.Option(None, "--root", hidden=True),
+) -> None:
+    """List acceptance criteria and their verification status."""
+    try:
+        orch = _orchestrator(root)
+        state = orch.get_status()
+        criteria = orch.workspace.load_acceptance_criteria()
+        table = Table(title=f"Acceptance Criteria - {state.run_id}")
+        table.add_column("ID", style="bold")
+        table.add_column("Verified")
+        table.add_column("Evidence IDs")
+        table.add_column("Description")
+        for item in criteria:
+            table.add_row(
+                item.id,
+                "YES" if item.verified else "NO",
+                ", ".join(item.evidence_ids) or "-",
+                item.description,
+            )
+        console.print(table)
+    except AIOSError as exc:
+        _fail(str(exc))
+
+
+@criteria_app.command("verify")
+def criteria_verify(
+    criterion_id: str = typer.Argument(..., help="Acceptance criterion ID (e.g. AC-01)."),
+    evidence: str = typer.Option(..., "--evidence", "-e", help="Registered evidence ID (e.g. EV-1234ABCD)."),
+    notes: Optional[str] = typer.Option(None, "--notes", "-n", help="Optional verification notes."),
+    root: Optional[Path] = typer.Option(None, "--root", hidden=True),
+) -> None:
+    """Verify an acceptance criterion and link a validated evidence artifact."""
+    try:
+        orch = _orchestrator(root)
+        orch.workspace.mark_criterion_verified(criterion_id, evidence_id=evidence, notes=notes)
+        console.print(f"[green]Verified[/green] {criterion_id} with evidence {evidence}.")
+    except (AIOSError, ValueError) as exc:
+        _fail(str(exc))
+
+
+@app.command()
+def resume(
+    reason: str = typer.Option("Manual operator resume", "--reason", "-r", help="Reason for resuming."),
+    root: Optional[Path] = typer.Option(None, "--root", hidden=True),
+) -> None:
+    """Resume a run from BLOCKED or HUMAN_APPROVAL_REQUIRED back to EXECUTING."""
+    try:
+        orch = _orchestrator(root)
+        state = orch.workspace.resume_run(reason=reason)
+        console.print(
+            f"[green]Run resumed[/green]: {state.run_id} is now [cyan]{state.status.value}[/cyan]."
+        )
+    except AIOSError as exc:
         _fail(str(exc))
 
 

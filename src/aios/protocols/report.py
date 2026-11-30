@@ -24,6 +24,7 @@ class ExecutionStatus(str, Enum):
 class TestResult(BaseModel):
     """Structured outcome of a test or verification check."""
 
+    __test__ = False
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(..., min_length=1)
@@ -31,6 +32,17 @@ class TestResult(BaseModel):
     summary: str = ""
     command: Optional[str] = None
     output_ref: Optional[str] = None
+
+
+class Rebuttal(BaseModel):
+    """Structured technical objection/rebuttal from Executor to a Supervisor decision."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    decision_id: str = Field(..., min_length=1)
+    technical_argument: str = Field(..., min_length=1)
+    evidence_references: list[str] = Field(default_factory=list)
+    alternative_proposal: str = Field(..., min_length=1)
 
 
 class ExecutionReportProtocol(BaseModel):
@@ -52,6 +64,7 @@ class ExecutionReportProtocol(BaseModel):
     unresolved_issues: list[str] = Field(default_factory=list)
     technical_risks: list[str] = Field(default_factory=list)
     questions_for_supervisor: list[str] = Field(default_factory=list)
+    rebuttals: list[Rebuttal] = Field(default_factory=list)
     suggested_next_steps: list[str] = Field(default_factory=list)
     resource_usage: Optional[dict[str, Any]] = None
     created_at: datetime = Field(default_factory=utc_now)

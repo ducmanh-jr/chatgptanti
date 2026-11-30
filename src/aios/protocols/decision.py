@@ -57,10 +57,16 @@ class DecisionProtocol(BaseModel):
     @model_validator(mode="after")
     def validate_decision_semantics(self) -> "DecisionProtocol":
         """Enforce decision-specific invariants."""
-        if self.decision == DecisionType.REQUEST_EVIDENCE and not self.evidence_requests:
-            raise ValueError(
-                "Decision 'REQUEST_EVIDENCE' must specify at least one item in 'evidence_requests'."
-            )
+        if self.decision == DecisionType.REQUEST_EVIDENCE:
+            if not self.evidence_requests:
+                raise ValueError(
+                    "Decision 'REQUEST_EVIDENCE' must specify at least one item in 'evidence_requests'."
+                )
+            if not self.next_prompt.strip():
+                self.next_prompt = (
+                    "Provide the requested evidence and attach verifiable artifacts: "
+                    + "; ".join(self.evidence_requests)
+                )
         if self.decision in {DecisionType.CONTINUE, DecisionType.REVISE_PLAN} and not self.next_prompt.strip():
             raise ValueError(
                 f"Decision '{self.decision.value}' must include a non-empty 'next_prompt'."

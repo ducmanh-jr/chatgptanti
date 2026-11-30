@@ -15,7 +15,8 @@ from aios.storage.database import Database
 from aios.storage.repositories import AIOSRepository
 
 
-def _sha256_file(path: Path) -> str:
+def compute_sha256(path: Path) -> str:
+    """Compute SHA-256 hex digest of a file."""
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for chunk in iter(lambda: handle.read(65536), b""):
@@ -57,7 +58,7 @@ class EvidenceManager:
             report_id=report_id,
             title=title,
             file_path=rel_path,
-            sha256=_sha256_file(resolved),
+            sha256=compute_sha256(resolved),
             description=description,
         )
         self.repo.save_evidence(record)

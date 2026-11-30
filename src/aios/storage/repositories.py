@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Optional
+import json
+from typing import Callable, Optional
 
 from aios.core.models import (
     EvidenceRecord,
@@ -215,6 +216,160 @@ class AIOSRepository:
             ).fetchone()
         return row is not None
 
+    def has_decision_for_report(self, report_id: str) -> bool:
+        """Return True if a Supervisor decision already exists for `report_id`."""
+        with self.db.connect() as conn:
+            row = conn.execute(
+                "SELECT 1 FROM decisions WHERE based_on_report_id = ?",
+                (report_id,),
+            ).fetchone()
+        return row is not None
+
+    def apply_decision_atomic(
+        self,
+        decision: DecisionProtocol,
+        transition: StateTransition,
+        updated_state: WorkspaceState,
+        next_task: Optional[TaskProtocol] = None,
+        fault_hook: Optional[Callable[[str], None]] = None,
+    ) -> None:
+        """Atomically persist decision, processed_message, transition, optional task, and run state.
+
+        Rolls back the entire SQLite transaction if any step fails.
+        """
+        now_iso = utc_now().isoformat()
+        with self.db.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO decisions (
+                    message_id, run_id, based_on_report_id, protocol_version,
+                    decision, summary, next_prompt, payload_json, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    decision.message_id,
+                    decision.run_id,
+                    decision.based_on_report_id,
+                    decision.protocol_version,
+                    decision.decision.value,
+                    decision.summary,
+                    decision.next_prompt,
+                    decision.model_dump_json(),
+                    decision.created_at.isoformat(),
+                ),
+            )
+            if fault_hook:
+                fault_hook("after_decision_insert")
+
+            conn.execute(
+                "INSERT INTO processed_messages (message_id, run_id, processed_at) VALUES (?, ?, ?)",
+                (decision.message_id, decision.run_id, now_iso),
+            )
+            if fault_hook:
+                fault_hook("after_processed_message_insert")
+
+            conn.execute(
+                """
+                INSERT INTO state_transitions (
+                    run_id, from_status, to_status, reason, triggered_by, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    transition.run_id,
+                    transition.from_status.value,
+                    transition.to_status.value,
+                    transition.reason,
+                    transition.triggered_by,
+                    transition.created_at.isoformat(),
+                ),
+            )
+            if fault_hook:
+                fault_hook("after_transition_insert")
+
+            if next_task is not None:
+                conn.execute(
+                    """
+                    INSERT INTO tasks (
+                        task_id, run_id, parent_task_id, protocol_version,
+                        objective, task_description, priority, payload_json, created_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        next_task.task_id,
+                        next_task.run_id,
+                        next_task.parent_task_id,
+                        next_task.protocol_version,
+                        next_task.objective,
+                        next_task.task_description,
+                        next_task.priority.value,
+                        next_task.model_dump_json(),
+                        next_task.created_at.isoformat(),
+                    ),
+                )
+            if fault_hook:
+                fault_hook("after_task_insert")
+
+            for upd in decision.acceptance_updates:
+                upd_text = upd if isinstance(upd, str) else json.dumps(upd, ensure_ascii=False)
+                conn.execute(
+                    """
+                    INSERT INTO pending_acceptance_updates (
+                        run_id, decision_message_id, update_text, status, created_at
+                    ) VALUES (?, ?, ?, 'PENDING_HUMAN_APPROVAL', ?)
+                    """,
+                    (decision.run_id, decision.message_id, upd_text, now_iso),
+                )
+
+            conn.execute(
+                """
+                UPDATE runs
+                SET status = ?,
+                    iteration = ?,
+                    current_task_id = ?,
+                    last_report_id = ?,
+                    last_decision_id = ?,
+                    last_message_id = ?,
+                    next_prompt = ?,
+                    goal_title = ?,
+                    updated_at = ?
+                WHERE run_id = ?
+                """,
+                (
+                    updated_state.status.value,
+                    updated_state.iteration,
+                    updated_state.current_task_id,
+                    updated_state.last_report_id,
+                    updated_state.last_decision_id,
+                    updated_state.last_message_id,
+                    updated_state.next_prompt,
+                    updated_state.goal_title,
+                    updated_state.updated_at.isoformat(),
+                    updated_state.run_id,
+                ),
+            )
+
+    def list_pending_acceptance_updates(self, run_id: str) -> list[dict[str, str]]:
+        """List proposed acceptance criteria updates awaiting human approval."""
+        with self.db.connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT decision_message_id, update_text, status, created_at
+                FROM pending_acceptance_updates
+                WHERE run_id = ?
+                ORDER BY id ASC
+                """,
+                (run_id,),
+            ).fetchall()
+        return [
+            {
+                "decision_message_id": row["decision_message_id"],
+                "update_text": row["update_text"],
+                "status": row["status"],
+                "created_at": row["created_at"],
+            }
+            for row in rows
+        ]
+
     def save_decision(self, decision: DecisionProtocol) -> None:
         """Persist a DecisionProtocol and mark its message_id as processed."""
         now_iso = utc_now().isoformat()
@@ -274,6 +429,27 @@ class AIOSRepository:
                     record.created_at.isoformat(),
                 ),
             )
+
+    def get_evidence(self, evidence_id: str) -> Optional[EvidenceRecord]:
+        """Fetch an EvidenceRecord by evidence_id."""
+        with self.db.connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM evidence WHERE evidence_id = ?",
+                (evidence_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        return EvidenceRecord(
+            evidence_id=row["evidence_id"],
+            run_id=row["run_id"],
+            task_id=row["task_id"],
+            report_id=row["report_id"],
+            title=row["title"],
+            file_path=row["file_path"],
+            sha256=row["sha256"],
+            description=row["description"],
+            created_at=datetime.fromisoformat(row["created_at"]),
+        )
 
     def list_evidence(self, run_id: str) -> list[EvidenceRecord]:
         """List all evidence records for a run."""

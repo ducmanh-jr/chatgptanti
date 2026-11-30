@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS reports (
 CREATE TABLE IF NOT EXISTS decisions (
     message_id TEXT PRIMARY KEY,
     run_id TEXT NOT NULL,
-    based_on_report_id TEXT NOT NULL,
+    based_on_report_id TEXT NOT NULL UNIQUE,
     protocol_version TEXT NOT NULL,
     decision TEXT NOT NULL,
     summary TEXT NOT NULL,
@@ -69,6 +69,17 @@ CREATE TABLE IF NOT EXISTS decisions (
     created_at TEXT NOT NULL,
     FOREIGN KEY (run_id) REFERENCES runs(run_id),
     FOREIGN KEY (based_on_report_id) REFERENCES reports(report_id)
+);
+
+CREATE TABLE IF NOT EXISTS pending_acceptance_updates (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id TEXT NOT NULL,
+    decision_message_id TEXT NOT NULL,
+    update_text TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'PENDING_HUMAN_APPROVAL',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (run_id) REFERENCES runs(run_id),
+    FOREIGN KEY (decision_message_id) REFERENCES decisions(message_id)
 );
 
 CREATE TABLE IF NOT EXISTS processed_messages (
@@ -115,6 +126,10 @@ class Database:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as conn:
             conn.executescript(SCHEMA_SQL)
+            conn.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_decisions_unique_report "
+                "ON decisions(based_on_report_id);"
+            )
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
